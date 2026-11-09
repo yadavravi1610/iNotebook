@@ -66,7 +66,7 @@ const sendOTPtoEmail = async (email, req, res) => {
     </html>`,
     });
 
-    console.log("OTP Sent Successfully");
+    // console.log("OTP Sent Successfully");
   } catch (err) {
     console.error("Error while sending mail:", err);
   }

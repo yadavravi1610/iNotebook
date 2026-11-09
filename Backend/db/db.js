@@ -1,5 +1,8 @@
 const mongoose = require("mongoose");
 const { MongoClient } = require('mongodb');
+const dns = require('dns');
+
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const dbToConnect = async () => {
   try {

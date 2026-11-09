@@ -16,7 +16,7 @@ const Login = () => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/user/login-user`,
+        `${import.meta.env.VITE_API_URL}/user/login-user`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -35,13 +35,13 @@ const Login = () => {
 
       toast.success(result.message || "Signed in successfully.");
       sessionStorage.setItem("token", result.token);
-      console.log(sessionStorage.getItem("token"));
+      // console.log(sessionStorage.getItem("token"));
       setTimeout(() => {
           navigation("/");
           
       },3000)
     } catch (error) {
-      console.log(error);
+      // console.log(error);
       toast.error("Unable to reach the server. Please try again.");
     }
   };

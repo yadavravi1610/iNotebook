@@ -1,5 +1,3 @@
-const express = require("express");
-const router = express.Router();
 const NoteModel = require("../models/NoteModel");
 const UserModel = require("../models/UserModel");
 const {  validationResult } = require("express-validator");
@@ -122,6 +120,7 @@ const update_specific_note =async (req, res) => {
       // console.log(req.body);
 
       if (errors.array().length > 0) {
+        // console.log(errors.array());
         return res.status(400).json({
           message: "Validation Error",
           success: false,
@@ -155,7 +154,7 @@ const update_specific_note =async (req, res) => {
         .status(200)
         .json({ message: "Specific Note Deleted successfully", success: true });
     } catch (error) {
-      console.log(error);
+      // console.log(error);
       return res
         .status(500)
         .json({ message: "Internal Server Error", success: false, error });

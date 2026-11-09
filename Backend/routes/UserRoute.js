@@ -1,7 +1,5 @@
 const express = require("express");
-const {body, validationResult} = require("express-validator");
-const UserModel = require("../models/UserModel");
-const bcrypt = require("bcryptjs");
+const {body} = require("express-validator");
 const {create_new_user, user_login, sendOTPtouser} = require("../controller/usercontroller");
 
 const router = express().router

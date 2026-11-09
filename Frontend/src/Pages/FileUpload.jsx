@@ -51,7 +51,7 @@ const FileUpload = () => {
     try {
       setUploading(true);
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/upload/file-upload`,
+        `${import.meta.env.VITE_API_URL}/upload/file-upload`,
         {
           method: "POST",
           body: formdata,

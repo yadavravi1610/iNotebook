@@ -1,7 +1,6 @@
-const multer = require("multer");
+
 const express = require("express");
 const router = express.Router();
-const {body, validationResult} = require("express-validator");
 const upload = require("../middleware/UploadFileUsingMulter");
 
 

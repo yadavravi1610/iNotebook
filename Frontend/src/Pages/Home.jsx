@@ -19,7 +19,7 @@ const Home = () => {
   const fetchMyNotes = async () => {
     if (sessionStorage.getItem("token")) {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/notes/fetch-user-notes`,
+        `${import.meta.env.VITE_API_URL}/notes/fetch-user-notes`,
         {
           method: "GET",
           headers: {
@@ -36,7 +36,7 @@ const Home = () => {
       } else {
         setNoNotesFound(false);
       }
-      console.log(json);
+      // console.log(json);
     }
   };
 
@@ -44,7 +44,7 @@ const Home = () => {
     event.preventDefault();
 
     const response = await fetch(
-      `${import.meta.env.VITE_API_URL}/api/notes/create-new-note`,
+      `${import.meta.env.VITE_API_URL}/notes/create-new-note`,
       {
         method: "POST",
         headers: {
@@ -81,7 +81,7 @@ const Home = () => {
     event.preventDefault();
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/notes/update-specific-note`,{
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/notes/update-specific-note`,{
         method: "PUT",
         headers:{
           "Content-Type":"application/json",
@@ -115,12 +115,12 @@ const Home = () => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/notes/delete-specific-note`,
+        `${import.meta.env.VITE_API_URL}/notes/delete-specific-note`,
         {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
-            token: sessionStorage.getItem("token"),
+            "token": sessionStorage.getItem("token"),
           },
           body: JSON.stringify({ _id: note._id }),
         },

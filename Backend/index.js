@@ -13,8 +13,8 @@ const fileUploadRoute = require("./routes/fileUploadRoute")
 // app.use(cors({ origin: ["http://localhost:5173", "http://localhost:5174"] }));
 app.use(cors({
     origin: [
-      "http://localhost:5174",
-      "https://magenta-badger-208226.hostingersite.com"
+      "https://inotebook.ravidevstudio.com",
+      "https://www.inotebook.ravidevstudio.com"
     ],
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "token"],
@@ -22,7 +22,7 @@ app.use(cors({
   }));
 app.use(express.json())
 
-app.use('/assets/data', express.static('statics'));
+// app.use('/assets/data', express.static('statics'));
 
 app.use("/api/user", UserRoute)
 app.use("/api/notes", NoteRoute)

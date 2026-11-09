@@ -25,7 +25,7 @@ const Signup = () => {
     event.preventDefault();
 
     const response = await fetch(
-      `${import.meta.env.VITE_API_URL}/api/user/create-new-user`,
+      `${import.meta.env.VITE_API_URL}/user/create-new-user`,
       {
         method: "POST",
         headers: {
@@ -44,7 +44,7 @@ const Signup = () => {
 
     const json = await response.json();
 
-    console.log(json);
+    // console.log(json);
     //
     if (json.success === false) {
       toast.error(json.message);
@@ -52,7 +52,7 @@ const Signup = () => {
       return;
     } else {
       toast.success(json.message);
-      console.log(json.message);
+      // console.log(json.message);
       setTimeout(() => {
         navigation("/login");
       }, 3000);
@@ -63,7 +63,7 @@ const Signup = () => {
     event.preventDefault();
 
     const response = await fetch(
-      `${import.meta.env.VITE_API_URL}/api/user/send-otp-user`,
+      `${import.meta.env.VITE_API_URL}/user/send-otp-user`,
       {
         method: "POST",
         headers: {

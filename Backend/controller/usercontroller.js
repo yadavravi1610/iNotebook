@@ -1,5 +1,5 @@
-const express = require("express");
-const { body, validationResult } = require("express-validator");
+
+const { validationResult } = require("express-validator");
 const UserModel = require("../models/UserModel");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -67,7 +67,7 @@ const create_new_user = async (req, res) => {
       .status(200)
       .json({ message: "Account created successfully", success: true });
   } catch (error) {
-    console.log(error);
+    // console.log(error);
     return res
       .status(500)
       .json({ message: "Internal Server Error", success: false });
@@ -115,7 +115,7 @@ const user_login = async (req, res) => {
       .status(200)
       .json({ message: "Login successfully", token: token, success: true });
   } catch (error) {
-    console.log(error);
+    // console.log(error);
     return res
       .status(500)
       .json({ message: "Internal Server Error", success: false });
@@ -148,7 +148,7 @@ const sendOTPtouser = async (req, res) => {
       .status(400)
       .json({ message: "Email already exists", success: false });
   } catch (error) {
-    console.log(error);
+    // console.log(error);
     return res
       .status(500)
       .json({ message: "Internal Server Error", success: false });
