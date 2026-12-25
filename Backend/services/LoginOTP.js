@@ -1,8 +1,9 @@
+const { randomInt } = require("crypto");
 const transporter = require("./Nodemailer");
 const otpModel = require("../models/OTPModel");
 
 function generateLoginOTP() {
-  return Math.floor(100000 + Math.random() * 900000);
+  return randomInt(100000, 1000000);
 }
 
 const sendOTPtoEmail = async (email, req, res) => {

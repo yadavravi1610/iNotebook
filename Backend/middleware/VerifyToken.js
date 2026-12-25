@@ -6,11 +6,12 @@ const VerifyToken =(req,res,next)=>{
         const token = req.headers.token
         // console.log(token)
         if(!token){
-            return res.status(400).json({message:"Invalid Authentication",success:false})
+            return res.status(401).json({message:"Invalid Authentication",success:false})
         }
         const decoded = jwt.verify(token, process.env.SECRET_KEY);
-        if(!decoded){
-            return res.status(400).json({message:"Invalid Authentication",success:false})
+        // Tokens issued before expiry was added have no exp: reject them too
+        if(!decoded.exp){
+            return res.status(401).json({message:"Invalid Authentication",success:false})
         }
         // console.log(decoded)
         req.token = decoded
@@ -18,7 +19,10 @@ const VerifyToken =(req,res,next)=>{
         
     } catch (error) {
         // console.log(error)
-        return res.status(500).json({message:"Internal Server Error",success:false, error})
+        if(error instanceof jwt.JsonWebTokenError){
+            return res.status(401).json({message:"Session expired. Please log in again.",success:false})
+        }
+        return res.status(500).json({message:"Internal Server Error",success:false})
     }
 }
 

@@ -6,6 +6,8 @@ const jwt = require("jsonwebtoken");
 const sendOTPtoEmail = require("../services/LoginOTP");
 const OTPModel = require("../models/OTPModel");
 
+const MAX_OTP_ATTEMPTS = 5;
+
 const create_new_user = async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -25,15 +27,31 @@ const create_new_user = async (req, res) => {
 
     // console.log(exist_otp);
 
-    if (exist_otp.length === 0) {
+    if (!exist_otp) {
       return res.status(400).json({ message: "Invalid OTP", success: false });
     }
     // const exist_otp = await OTPModel.findOne({otpCode: req.body.otp});
     // console.log(exist_otp);
 
+    // Count the attempt before comparing, so parallel guesses cannot get past the limit
+    const attempt = await OTPModel.findOneAndUpdate(
+      { _id: exist_otp._id, attempts: { $not: { $gte: MAX_OTP_ATTEMPTS } } },
+      { $inc: { attempts: 1 } },
+    );
+
+    if (!attempt) {
+      return res.status(429).json({
+        message: "Too many wrong attempts. Please request a new OTP.",
+        success: false,
+      });
+    }
+
     if (exist_otp.otpCode !== req.body.otp) {
       return res.status(400).json({ message: "Invalid OTP", success: false });
     }
+
+    // The OTP was right, so this attempt does not count as a wrong one
+    await OTPModel.updateOne({ _id: exist_otp._id }, { $inc: { attempts: -1 } });
 
     const exist_email = await UserModel.findOne({ email: req.body.email });
     if (exist_email) {
@@ -109,6 +127,7 @@ const user_login = async (req, res) => {
         mobile: exist_email.mobile,
       },
       process.env.SECRET_KEY,
+      { expiresIn: "1d" },
     );
 
     return res
