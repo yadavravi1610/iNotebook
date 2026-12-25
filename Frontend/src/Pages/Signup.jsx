@@ -81,7 +81,7 @@ const Signup = () => {
       setFormStatus(true);
       return;
     }
-    toast.error("Something went wrong/ Email already Exists");
+    toast.error(json.message || "Something went wrong");
   };
 
   useEffect(() => {

@@ -16,8 +16,20 @@ const Home = () => {
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
 
+  // The server answers 401 when the token is missing, invalid or expired
+  const isSessionExpired = (response) => {
+    if (response.status !== 401) return false;
+
+    sessionStorage.removeItem("token");
+    toast.error("Session expired. Please log in again.", { id: "session-expired" });
+    navigation("/login");
+    return true;
+  };
+
   const fetchMyNotes = async () => {
-    if (sessionStorage.getItem("token")) {
+    if (!sessionStorage.getItem("token")) return;
+
+    try {
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/notes/fetch-user-notes`,
         {
@@ -28,15 +40,19 @@ const Home = () => {
           },
         },
       );
+      if (isSessionExpired(response)) return;
 
       const json = await response.json();
-      setNotes(json.notes);
-      if (json.notes.length === 0) {
-        setNoNotesFound(true);
-      } else {
-        setNoNotesFound(false);
+
+      if (!json.success) {
+        toast.error(json.message || "Unable to load notes", { id: "load-notes" });
+        return;
       }
-      // console.log(json);
+
+      setNotes(json.notes);
+      setNoNotesFound(json.notes.length === 0);
+    } catch {
+      toast.error("Unable to load notes. Please try again.", { id: "load-notes" });
     }
   };
 
@@ -57,6 +73,7 @@ const Home = () => {
         }),
       },
     );
+    if (isSessionExpired(response)) return;
 
     const json = await response.json();
 
@@ -93,6 +110,7 @@ const Home = () => {
           description: editDescription
         })
       });
+      if (isSessionExpired(response)) return;
 
       const json = await response.json();
 
@@ -125,6 +143,8 @@ const Home = () => {
           body: JSON.stringify({ _id: note._id }),
         },
       );
+      if (isSessionExpired(response)) return;
+
       const json = await response.json();
 
       if (json.success) {

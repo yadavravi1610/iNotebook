@@ -1,10 +1,11 @@
 const express = require("express");
 const {body} = require("express-validator");
 const {create_new_user, user_login, sendOTPtouser} = require("../controller/usercontroller");
+const {sendOtpIpLimiter, sendOtpEmailLimiter, signupLimiter, loginLimiter} = require("../middleware/RateLimiters");
 
 const router = express().router
 
-router.post("/create-new-user",[
+router.post("/create-new-user", signupLimiter, [
     body("name").isString().withMessage("Invalid Name").isLength({min:3}).withMessage("Name must be at least 3 characters long"),
     body("email").isEmail().withMessage("Invalid Email"),
     body("mobile").isMobilePhone("en-IN").withMessage("Invalid Mobile Number"),
@@ -14,12 +15,12 @@ router.post("/create-new-user",[
 
 ], create_new_user)
 
-router.post("/login-user", [
+router.post("/login-user", loginLimiter, [
    body("email").isEmail().withMessage("Invalid Email"), 
    body("password").isString().withMessage("Invalid Password").isLength({min:6}, {max:20}).withMessage("Password must be at least 6 characters long")
 ],user_login)
 
-router.post("/send-otp-user",[
+router.post("/send-otp-user", sendOtpIpLimiter, sendOtpEmailLimiter, [
      body("email").isEmail().withMessage("Invalid Email")
 ], sendOTPtouser)
 
