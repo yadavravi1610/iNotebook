@@ -5,6 +5,10 @@ import NoteCard from "../Components/NoteCard";
 import "./Home.css";
 import toast, { Toaster } from "react-hot-toast";
 
+// Keep in step with Backend/routes/NoteRoute.js
+const MAX_TITLE_LENGTH = 200;
+const MAX_DESCRIPTION_LENGTH = 20000;
+
 const Home = () => {
   const navigation = useNavigate();
   const [notes, setNotes] = useState([]);
@@ -232,6 +236,7 @@ const Home = () => {
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Give your note a title"
               minLength="3"
+              maxLength={MAX_TITLE_LENGTH}
               required
             />
 
@@ -242,6 +247,7 @@ const Home = () => {
               onChange={(event) => setDescription(event.target.value)}
               placeholder="Write your note here..."
               minLength="3"
+              maxLength={MAX_DESCRIPTION_LENGTH}
               required
             />
 
@@ -274,10 +280,10 @@ const Home = () => {
               <p className="add-note-copy">Make changes and save your updated note.</p>
 
               <label htmlFor="edit-title">Title</label>
-              <input id="edit-title" type="text" value={editTitle} onChange={(event) => setEditTitle(event.target.value)} minLength="3" required />
+              <input id="edit-title" type="text" value={editTitle} onChange={(event) => setEditTitle(event.target.value)} minLength="3" maxLength={MAX_TITLE_LENGTH} required />
 
               <label htmlFor="edit-description">Description</label>
-              <textarea id="edit-description" value={editDescription} onChange={(event) => setEditDescription(event.target.value)} minLength="3" required />
+              <textarea id="edit-description" value={editDescription} onChange={(event) => setEditDescription(event.target.value)} minLength="3" maxLength={MAX_DESCRIPTION_LENGTH} required />
 
               <div className="add-note-modal-actions">
                 <button type="button" className="cancel-add-note" onClick={() => setEditingNote(null)}>Cancel</button>
