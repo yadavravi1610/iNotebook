@@ -1,7 +1,7 @@
 const express = require("express");
 const {body} = require("express-validator");
 const {create_new_user, user_login, sendOTPtouser} = require("../controller/usercontroller");
-const {sendOtpIpLimiter, sendOtpEmailLimiter, signupLimiter, loginLimiter} = require("../middleware/RateLimiters");
+const {sendOtpIpLimiter, sendOtpEmailLimiter, signupLimiter, loginLimiter, loginEmailLimiter} = require("../middleware/RateLimiters");
 
 const router = express().router
 
@@ -15,7 +15,7 @@ router.post("/create-new-user", signupLimiter, [
 
 ], create_new_user)
 
-router.post("/login-user", loginLimiter, [
+router.post("/login-user", loginLimiter, loginEmailLimiter, [
    body("email").isEmail().withMessage("Invalid Email"), 
    body("password").isString().withMessage("Invalid Password").isLength({min:6}, {max:20}).withMessage("Password must be at least 6 characters long")
 ],user_login)

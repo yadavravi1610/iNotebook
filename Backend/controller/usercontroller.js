@@ -8,6 +8,9 @@ const OTPModel = require("../models/OTPModel");
 
 const MAX_OTP_ATTEMPTS = 5;
 
+// Compared when the email is not registered, so both cases take the same time
+const UNUSED_HASH = bcrypt.hashSync("no-such-user", 10);
+
 const create_new_user = async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -107,17 +110,14 @@ const user_login = async (req, res) => {
     const exist_email = await UserModel.findOne({ email: req.body.email });
     // console.log(exist_email);
 
-    if (!exist_email) {
+    const flag = bcrypt.compareSync(
+      req.body.password,
+      exist_email ? exist_email.password : UNUSED_HASH,
+    );
+    if (!exist_email || !flag) {
       return res
         .status(400)
-        .json({ message: "Email does not Exists", success: false });
-    }
-
-    const flag = bcrypt.compareSync(req.body.password, exist_email.password);
-    if (!flag) {
-      return res
-        .status(400)
-        .json({ message: "Password does not match", success: false });
+        .json({ message: "Invalid email or password", success: false });
     }
 
     const token = jwt.sign(
