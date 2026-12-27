@@ -14,13 +14,17 @@ const helmet = require("helmet")
 const UserRoute = require("./routes/UserRoute")
 const NoteRoute = require("./routes/NoteRoute")
 const ErrorHandler = require("./middleware/ErrorHandler")
-// app.use(cors({ origin: ["http://localhost:5173", "http://localhost:5174"] }));
+// Sites that may call this API. For local work set CORS_ORIGINS=http://localhost:5173 in .env
+// (several: separate them with commas)
+const allowedOrigins = process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(",").map((origin) => origin.trim())
+    : [
+        "https://inotebook.ravidevstudio.com",
+        "https://www.inotebook.ravidevstudio.com"
+      ];
 app.use(helmet())
 app.use(cors({
-    origin: [
-      "https://inotebook.ravidevstudio.com",
-      "https://www.inotebook.ravidevstudio.com"
-    ],
+    origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "token"],
     credentials: true

@@ -93,3 +93,4 @@
 .cancel-add-note { border: 1px solid #cfd9e5; background: #ffffff; color: #42566b; }
 .save-add-note { border: 1px solid #1976d2; background: #1976d2; color: #ffffff; }
 .save-add-note:hover { background: #125ea8; }
+.save-add-note:disabled { opacity: 0.65; cursor: not-allowed; }

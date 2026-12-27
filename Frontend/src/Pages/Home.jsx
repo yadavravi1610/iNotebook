@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import Navbar from "../Components/Navbar";
 import NoteCard from "../Components/NoteCard";
 import "./Home.css";
 import toast, { Toaster } from "react-hot-toast";
+import { errorMessage } from "../errorMessage";
 
 // Keep in step with Backend/routes/NoteRoute.js
 const MAX_TITLE_LENGTH = 200;
@@ -19,6 +20,21 @@ const Home = () => {
   const [editingNote, setEditingNote] = useState(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+
+  // The ref changes at once, the state only on the next render: a second click in between is ignored
+  const startSaving = () => {
+    if (savingRef.current) return false;
+    savingRef.current = true;
+    setSaving(true);
+    return true;
+  };
+
+  const stopSaving = () => {
+    savingRef.current = false;
+    setSaving(false);
+  };
 
   // The server answers 401 when the token is missing, invalid or expired
   const isSessionExpired = (response) => {
@@ -62,33 +78,40 @@ const Home = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!startSaving()) return;
 
-    const response = await fetch(
-      `${import.meta.env.VITE_API_URL}/notes/create-new-note`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          token: sessionStorage.getItem("token"),
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/notes/create-new-note`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            token: sessionStorage.getItem("token"),
+          },
+          body: JSON.stringify({
+            title: title,
+            description: description,
+          }),
         },
-        body: JSON.stringify({
-          title: title,
-          description: description,
-        }),
-      },
-    );
-    if (isSessionExpired(response)) return;
+      );
+      if (isSessionExpired(response)) return;
 
-    const json = await response.json();
+      const json = await response.json();
 
-    if (json.success) {
-      toast.success(json.message);
-      setTitle("");
-      setDescription("");
-      fetchMyNotes();
-      setShowAddNote(false);
-    } else {
-      toast.error(json.message);
+      if (json.success) {
+        toast.success(json.message);
+        setTitle("");
+        setDescription("");
+        fetchMyNotes();
+        setShowAddNote(false);
+      } else {
+        toast.error(errorMessage(json));
+      }
+    } catch {
+      toast.error("Unable to save the note. Please try again.");
+    } finally {
+      stopSaving();
     }
   };
 
@@ -100,6 +123,7 @@ const Home = () => {
 
   const updateNote = async(event)=>{
     event.preventDefault();
+    if (!startSaving()) return;
 
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/notes/update-specific-note`,{
@@ -123,10 +147,12 @@ const Home = () => {
         fetchMyNotes();
         setEditingNote(null);
       } else {
-        toast.error(json.message);
+        toast.error(errorMessage(json));
       }
     } catch {
       toast.error("Something went wrong");
+    } finally {
+      stopSaving();
     }
   };
 
@@ -259,8 +285,8 @@ const Home = () => {
               >
                 Cancel
               </button>
-              <button type="submit" className="save-add-note">
-                Save note
+              <button type="submit" className="save-add-note" disabled={saving}>
+                {saving ? "Saving..." : "Save note"}
               </button>
             </div>
           </form>
@@ -287,7 +313,7 @@ const Home = () => {
 
               <div className="add-note-modal-actions">
                 <button type="button" className="cancel-add-note" onClick={() => setEditingNote(null)}>Cancel</button>
-                <button type="submit" className="save-add-note">Save changes</button>
+                <button type="submit" className="save-add-note" disabled={saving}>{saving ? "Saving..." : "Save changes"}</button>
               </div>
             </form>
           </div>

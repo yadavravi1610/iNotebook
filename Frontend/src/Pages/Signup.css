@@ -148,6 +148,22 @@
 .otp-button:hover, .submit-button:hover, .email-submit-button:hover { background: var(--blue-hover); transform: translateY(-1px); box-shadow: 0 8px 17px rgb(25 118 210 / 25%); }
 .otp-button:active, .submit-button:active, .email-submit-button:active { transform: translateY(0); }
 
+.submit-button:disabled, .email-submit-button:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+
+.change-email-button {
+  justify-self: start;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.change-email-button:hover { text-decoration: underline; }
+
 .login-register-link {
   margin: 1.4rem 0 0;
   color: var(--slate);

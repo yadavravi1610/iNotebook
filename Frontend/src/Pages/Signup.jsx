@@ -1,19 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./Signup.css";
 import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router";
+import { errorMessage } from "../errorMessage";
 
 const Signup = () => {
   const [formStatus, setFormStatus] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
-    email: "",
     mobile: "",
     password: "",
     confirmPassword: "",
     otp: "",
   });
   const [emailOnly, setEmailOnly] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
+
+  // The ref changes at once, the state only on the next render: a second click in between is ignored
+  const startSubmitting = () => {
+    if (submittingRef.current) return false;
+    submittingRef.current = true;
+    setSubmitting(true);
+    return true;
+  };
+
+  const stopSubmitting = () => {
+    submittingRef.current = false;
+    setSubmitting(false);
+  };
 
   const navigation = useNavigate();
 
@@ -23,69 +38,85 @@ const Signup = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!startSubmitting()) return;
 
-    const response = await fetch(
-      `${import.meta.env.VITE_API_URL}/user/create-new-user`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/user/create-new-user`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: formData.name,
+            email: emailOnly,
+            mobile: formData.mobile,
+            password: formData.password,
+            confirmPassword: formData.confirmPassword,
+            otp: formData.otp,
+          }),
         },
-        body: JSON.stringify({
-          name: formData.name,
-          email: emailOnly,
-          mobile: formData.mobile,
-          password: formData.password,
-          confirmPassword: formData.confirmPassword,
-          otp: formData.otp,
-        }),
-      },
-    );
+      );
 
-    const json = await response.json();
+      const json = await response.json();
 
-    // console.log(json);
-    //
-    if (json.success === false) {
-      toast.error(json.message);
+      if (!json.success) {
+        toast.error(errorMessage(json));
+        stopSubmitting();
+        return;
+      }
 
-      return;
-    } else {
+      // The button stays disabled until the login page opens
       toast.success(json.message);
-      // console.log(json.message);
       setTimeout(() => {
         navigation("/login");
       }, 3000);
+    } catch {
+      toast.error("Unable to reach the server. Please try again.");
+      stopSubmitting();
     }
   };
 
   const handleEmailSubmit = async (event) => {
     event.preventDefault();
+    if (!startSubmitting()) return;
 
-    const response = await fetch(
-      `${import.meta.env.VITE_API_URL}/user/send-otp-user`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/user/send-otp-user`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email: emailOnly }),
         },
-        body: JSON.stringify({ email: emailOnly }),
-      },
-    );
+      );
 
-    const json = await response.json();
-    // console.log(json);
+      const json = await response.json();
 
-    if (json.success === true) {
-      toast.success("OTP sent successfully");
-      setFormStatus(true);
-      return;
+      if (json.success) {
+        toast.success("OTP sent successfully");
+        setFormStatus(true);
+      } else {
+        toast.error(errorMessage(json));
+      }
+    } catch {
+      toast.error("Unable to reach the server. Please try again.");
+    } finally {
+      stopSubmitting();
     }
-    toast.error(json.message || "Something went wrong");
+  };
+
+  // Back to the first step. The OTP was for the old email
+  const changeEmail = () => {
+    setFormData((currentData) => ({ ...currentData, otp: "" }));
+    setFormStatus(false);
   };
 
   useEffect(() => {
-    if (sessionStorage.getItem("toke")) {
+    if (sessionStorage.getItem("token")) {
       navigation("/");
     }
   }, []);
@@ -144,10 +175,16 @@ const Signup = () => {
                   type="email"
                   placeholder="you@example.com"
                   value={emailOnly}
-                  onChange={handleChange}
-                  restricted="true"
-                  required
+                  readOnly
                 />
+                <button
+                  className="change-email-button"
+                  type="button"
+                  onClick={changeEmail}
+                  disabled={submitting}
+                >
+                  Change email
+                </button>
 
                 <label htmlFor="mobile">Mobile number</label>
                 <input
@@ -203,8 +240,8 @@ const Signup = () => {
                   />
                 </div>
 
-                <button className="submit-button" type="submit">
-                  Create account
+                <button className="submit-button" type="submit" disabled={submitting}>
+                  {submitting ? "Creating account..." : "Create account"}
                 </button>
               </form>
             ) : (
@@ -221,8 +258,8 @@ const Signup = () => {
                     }}
                     required
                   />
-                  <button className="email-submit-button" type="submit">
-                    Continue
+                  <button className="email-submit-button" type="submit" disabled={submitting}>
+                    {submitting ? "Sending..." : "Continue"}
                   </button>
                 </div>
               </form>
