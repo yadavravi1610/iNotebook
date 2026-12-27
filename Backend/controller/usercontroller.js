@@ -155,7 +155,15 @@ const sendOTPtouser = async (req, res) => {
 
     const exist_email = await UserModel.findOne({ email: req.body.email });
     if (!exist_email) {
-      sendOTPtoEmail(req.body.email);
+      try {
+        await sendOTPtoEmail(req.body.email);
+      } catch (error) {
+        console.error("Error while sending OTP:", error);
+        return res.status(502).json({
+          message: "Could not send the OTP. Please try again.",
+          success: false,
+        });
+      }
 
       return res
         .status(200)

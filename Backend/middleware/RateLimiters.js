@@ -28,6 +28,7 @@ const sendOtpIpLimiter = createSharedLimiter("otp-ip", { limit: 10 });
 // OTP emails sent to one inbox, whichever IP address asks for them
 const sendOtpEmailLimiter = createSharedLimiter("otp-email", {
   limit: 3,
+  skipFailedRequests: true, // count only the emails that were sent
   keyGenerator: emailKey,
 });
 

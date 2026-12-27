@@ -6,22 +6,17 @@ function generateLoginOTP() {
   return randomInt(100000, 1000000);
 }
 
-const sendOTPtoEmail = async (email, req, res) => {
+// Throws when the email cannot be sent
+const sendOTPtoEmail = async (email) => {
+  const OTP = generateLoginOTP();
+
+  const newEntry = await otpModel.create({
+    otpCode: OTP,
+    email: email,
+  });
+
   try {
-
-    if(typeof email==="undefined"){
-      return res.status(400).json({message: "Email is required"})
-    }
-
-    const OTP = generateLoginOTP();
-
-    const newEntry = await otpModel.create({
-      otpCode: OTP,
-      email: email,
-    });
-
-
-    const info = await transporter.sendMail({
+    await transporter.sendMail({
       from: `"OTP for iNotebook" <${process.env.SMTP_USER}>`, // sender address
       to: email,
       subject: "OTP From iNotebook For Login",
@@ -51,7 +46,7 @@ const sendOTPtoEmail = async (email, req, res) => {
                       <span style="font-size: 34px; font-weight: bold; letter-spacing: 9px; color: #4338ca;">${OTP}</span>
                     </div>
 
-                    <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #6b7280; text-align: center;">This code expires in <strong style="color: #374151;">10 minutes</strong>. Do not share it with anyone.</p>
+                    <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #6b7280; text-align: center;">This code expires in <strong style="color: #374151;">15 minutes</strong>. Do not share it with anyone.</p>
                   </td>
                 </tr>
                 <tr>
@@ -66,10 +61,10 @@ const sendOTPtoEmail = async (email, req, res) => {
       </body>
     </html>`,
     });
-
-    // console.log("OTP Sent Successfully");
-  } catch (err) {
-    console.error("Error while sending mail:", err);
+  } catch (error) {
+    // Nobody received this code
+    await otpModel.deleteOne({ _id: newEntry._id });
+    throw error;
   }
 };
 
