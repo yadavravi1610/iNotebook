@@ -1,13 +1,14 @@
 require("dotenv").config();
 
+const mongoose = require("mongoose");
 const dbToConnect = require("./db/db");
-dbToConnect();
-
 
 const express = require("express");
 const app = express();
-// NGINX runs on this machine: trust it so that req.ip is the real client IP (rate limits need it)
-app.set("trust proxy", "loopback");
+// Proxies to trust, so that req.ip is the real client IP (rate limits need it).
+// NGINX on this machine is "loopback". Behind an AWS load balancer as well, set
+// TRUST_PROXY="loopback, uniquelocal" in .env
+app.set("trust proxy", process.env.TRUST_PROXY || "loopback");
 const cors = require('cors')
 const helmet = require("helmet")
 const UserRoute = require("./routes/UserRoute")
@@ -26,13 +27,22 @@ app.use(cors({
   }));
 app.use(express.json())
 
+// A load balancer sends traffic here only while this answers 200
+app.get("/api/health", (req, res) => {
+    const healthy = mongoose.connection.readyState === 1;
+    res.status(healthy ? 200 : 503).json({ success: healthy });
+})
+
 app.use("/api/user", UserRoute)
 app.use("/api/notes", NoteRoute)
 
 // Must stay after all the routes
 app.use(ErrorHandler)
 
-app.listen(process.env.PORT, ()=>{
-    console.log(`Server running on port ${process.env.PORT}`);
+// Take requests only after the database is connected
+dbToConnect().then(() => {
+    app.listen(process.env.PORT, ()=>{
+        console.log(`Server running on port ${process.env.PORT}`);
+    })
 })
 

@@ -1,4 +1,5 @@
 const { rateLimit } = require("express-rate-limit");
+const MongoRateLimitStore = require("../services/MongoRateLimitStore");
 
 const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -14,30 +15,42 @@ const createLimiter = (options) =>
     ...options,
   });
 
+// Counted in MongoDB, so the limit is the same however many servers are running
+const createSharedLimiter = (name, options) =>
+  createLimiter({ store: new MongoRateLimitStore(name), ...options });
+
 const emailKey = (req) => String(req.body?.email).trim().toLowerCase();
 const userKey = (req) => String(req.token._id);
 
 // OTP emails requested from one IP address
-const sendOtpIpLimiter = createLimiter({ limit: 10 });
+const sendOtpIpLimiter = createSharedLimiter("otp-ip", { limit: 10 });
 
 // OTP emails sent to one inbox, whichever IP address asks for them
-const sendOtpEmailLimiter = createLimiter({
+const sendOtpEmailLimiter = createSharedLimiter("otp-email", {
   limit: 3,
   keyGenerator: emailKey,
 });
 
 // Failed signups and logins from one IP address
-const signupLimiter = createLimiter({ limit: 20, skipSuccessfulRequests: true });
-const loginLimiter = createLimiter({ limit: 10, skipSuccessfulRequests: true });
+const signupLimiter = createSharedLimiter("signup-ip", {
+  limit: 20,
+  skipSuccessfulRequests: true,
+});
+const loginLimiter = createSharedLimiter("login-ip", {
+  limit: 10,
+  skipSuccessfulRequests: true,
+});
 
 // Failed logins to one account, whichever IP addresses they come from
-const loginEmailLimiter = createLimiter({
+const loginEmailLimiter = createSharedLimiter("login-email", {
   limit: 20,
   skipSuccessfulRequests: true,
   keyGenerator: emailKey,
 });
 
-// Notes API, per logged in user: these go after VerifyToken
+// Notes API, per logged in user: these go after VerifyToken.
+// Counted in memory on each server: they only stop flooding, and this saves a
+// database write on every request
 const notesMessage = {
   message: "Too many requests. Please try again after some time.",
   success: false,

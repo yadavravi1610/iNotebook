@@ -1,7 +1,7 @@
 
 const { validationResult } = require("express-validator");
 const UserModel = require("../models/UserModel");
-const bcrypt = require("bcryptjs");
+const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const sendOTPtoEmail = require("../services/LoginOTP");
 const OTPModel = require("../models/OTPModel");
@@ -74,8 +74,7 @@ const create_new_user = async (req, res) => {
 
     // if(req.body.otp == exist_email.otpCode)
 
-    const salt = bcrypt.genSaltSync(10);
-    const hash = bcrypt.hashSync(req.body.password, salt);
+    const hash = await bcrypt.hash(req.body.password, 10);
 
     const newUser = await UserModel.create({
       name: req.body.name,
@@ -110,7 +109,7 @@ const user_login = async (req, res) => {
     const exist_email = await UserModel.findOne({ email: req.body.email });
     // console.log(exist_email);
 
-    const flag = bcrypt.compareSync(
+    const flag = await bcrypt.compare(
       req.body.password,
       exist_email ? exist_email.password : UNUSED_HASH,
     );
