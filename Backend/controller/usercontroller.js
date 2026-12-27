@@ -5,11 +5,18 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const sendOTPtoEmail = require("../services/LoginOTP");
 const OTPModel = require("../models/OTPModel");
+const { normaliseEmail } = require("../services/Normalise");
 
 const MAX_OTP_ATTEMPTS = 5;
 
 // Compared when the email is not registered, so both cases take the same time
 const UNUSED_HASH = bcrypt.hashSync("no-such-user", 10);
+
+// Accounts made before emails were saved in one format may have capital letters: try the email as
+// typed first, so that their owners can still log in
+const findUserByEmail = async (email) =>
+  (await UserModel.findOne({ email })) ||
+  UserModel.findOne({ email: normaliseEmail(email) });
 
 const create_new_user = async (req, res) => {
   try {
@@ -106,7 +113,7 @@ const user_login = async (req, res) => {
       });
     }
 
-    const exist_email = await UserModel.findOne({ email: req.body.email });
+    const exist_email = await findUserByEmail(req.body.email);
     // console.log(exist_email);
 
     const flag = await bcrypt.compare(

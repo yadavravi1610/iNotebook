@@ -1,5 +1,6 @@
 const { rateLimit } = require("express-rate-limit");
 const MongoRateLimitStore = require("../services/MongoRateLimitStore");
+const { normaliseEmail } = require("../services/Normalise");
 
 const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -19,7 +20,7 @@ const createLimiter = (options) =>
 const createSharedLimiter = (name, options) =>
   createLimiter({ store: new MongoRateLimitStore(name), ...options });
 
-const emailKey = (req) => String(req.body?.email).trim().toLowerCase();
+const emailKey = (req) => normaliseEmail(req.body?.email);
 const userKey = (req) => String(req.token._id);
 
 // OTP emails requested from one IP address
